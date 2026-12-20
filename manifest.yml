@@ -1,0 +1,149 @@
+modules:
+  # Macro: lists the policy tests that came from this page, with a pass/fail badge.
+  macro:
+    - key: plumbline-macro
+      resource: main-ui-kit/entry
+      render: native
+      resolver:
+        function: resolver
+      title: Plumbline policy tests
+      description: Shows the policy tests created from this page and whether they pass.
+
+  # Context menu: select a sentence on a page, then "Make this a rule".
+  confluence:contextMenu:
+    - key: plumbline-context-menu
+      resource: main-ui-kit/entry-2
+      render: native
+      resolver:
+        function: resolver
+      title: Make this a rule
+
+  # The runner: executes every approved rule's stored JQL. fiveMinute is the shortest interval Forge offers.
+  scheduledTrigger:
+    - key: plumbline-runner
+      function: runner
+      interval: fiveMinute
+
+  # Forge LLM: used once per rule, when a person asks the AI to write the test.
+  # Adding this module forces a major version upgrade that the site admin must approve,
+  # so it is included from the first shared version.
+  llm:
+    - key: plumbline-llm
+      model:
+        - claude
+
+  # Truth Gate: read-only actions, shared by the Rovo agent and the rovo:mcp endpoint.
+  action:
+    - key: get-page-truth
+      name: Get page truth
+      function: get-page-truth-fn
+      actionVerb: GET
+      description: >
+        Returns every Plumbline rule on a Confluence page with its live pass or fail
+        status, violation count, last check time, whether the sentence changed, and a
+        safe_to_trust flag. Call this before trusting or acting on a Confluence page.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: true
+          description: The Confluence page ID.
+    - key: check-policy
+      name: Check policy
+      function: check-policy-fn
+      actionVerb: GET
+      description: >
+        Returns the live status and dated history of one Plumbline rule.
+      inputs:
+        ruleId:
+          title: Rule ID
+          type: string
+          required: true
+          description: The Plumbline rule ID, as returned by get-page-truth or list-rules.
+    - key: list-rules
+      name: List rules
+      function: list-rules-fn
+      actionVerb: GET
+      description: >
+        Lists Plumbline rules in a space or on a page, with failing and out-of-date
+        rules first.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: A Confluence space key, for example ENG.
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: A Confluence page ID.
+
+  rovo:agent:
+    - key: plumbline-truth-agent
+      name: Plumbline Truth Agent
+      description: Tells you which statements on a Confluence page are true right now, checked against live Jira.
+      prompt: |
+        You check whether Confluence pages can be trusted.
+        Always call get-page-truth or list-rules before answering. Answer only from
+        their results and never guess a status.
+        If safe_to_trust is false, say which rule failed, show the Jira issues it
+        returned, and say when it was last checked.
+        If a result says some violations are hidden, report the count and never
+        try to reveal them.
+      conversationStarters:
+        - Can I trust this page?
+        - Which rules are failing in this space?
+      actions:
+        - get-page-truth
+        - check-policy
+        - list-rules
+
+  rovo:mcp:
+    - key: plumbline-mcp
+      name: Plumbline
+      tools:
+        - get-page-truth
+        - check-policy
+        - list-rules
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: runner
+      handler: index.runner
+      timeoutSeconds: 120
+    - key: get-page-truth-fn
+      handler: truth.getPageTruth
+    - key: check-policy-fn
+      handler: truth.checkPolicy
+    - key: list-rules-fn
+      handler: truth.listRules
+
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: rules-macro.jsx
+      entry-2: make-rule.jsx
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:page:confluence
+    - read:content-details:confluence
+
+app:
+  rovo:
+    tag: plumb
+    description: Checks whether Confluence statements are still true in live Jira
+    keywords:
+      - truth
+      - policy
+      - stale docs
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/3cb9ec4c-a76d-4ef9-a115-44721d251471
