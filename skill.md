@@ -49,6 +49,7 @@ The answer for the whole page has `now`, `valid_until` and a one-line `stamp` yo
 - `last_passed_at` is the last time the rule passed. On a failing rule it tells you how long the sentence was true. `null` means it never passed in the history Plumbline has.
 - `sentence_changed_since_approval: true` means the page text was edited after a person approved the test. The test may now check something else.
 - A rule that has never run, or is paused, has no dates. Do not invent one.
+- A field that is missing from an answer means `null`. For example a rule that never passed has no `last_passed_at`.
 
 ## Restricted issues
 
