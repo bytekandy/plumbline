@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ForgeReconciler, {
+  Box,
   Button,
   Checkbox,
   CodeBlock,
@@ -18,6 +19,7 @@ import ForgeReconciler, {
   Text,
   TextArea,
   useProductContext,
+  xcss,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
 
@@ -33,13 +35,21 @@ import { invoke, view } from '@forge/bridge';
  * keeps the height it had on first render, so content that appears later (the AI's answer and the
  * dry run) spilled out below it. A modal sizes itself to its content and scrolls when it is tall.
  */
+/**
+ * A modal with no footer gives its body no space below, so the last element (a button or the green
+ * "Rule saved" message) touched the bottom edge. This puts the room back.
+ */
+const bodyStyle = xcss({ paddingBlockEnd: 'space.300' });
+
 const inModal = (content) => (
   <ModalTransition>
     <Modal onClose={() => view.close()}>
       <ModalHeader>
         <ModalTitle>Make this a rule</ModalTitle>
       </ModalHeader>
-      <ModalBody>{content}</ModalBody>
+      <ModalBody>
+        <Box xcss={bodyStyle}>{content}</Box>
+      </ModalBody>
     </Modal>
   </ModalTransition>
 );
