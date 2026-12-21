@@ -145,6 +145,13 @@ test('the system prompt lists the real site values and forbids silent guesses', 
   assert.match(prompt, /never pick a value silently/);
 });
 
+test('the system prompt teaches only the checked pull request form and keeps other development queries out', () => {
+  const prompt = buildSystemPrompt(SITE);
+  assert.match(prompt, /use exactly development\[pullrequests\]\.open > 0/);
+  assert.match(prompt, /Do not use any other development\[\.\.\.\] form/);
+  assert.match(prompt, /builds, deployments, commits or code reviews are not expressible/);
+});
+
 test('readText and parseModelJson handle the shapes models return', () => {
   assert.equal(readText({ choices: [{ message: { content: 'hi' } }] }), 'hi');
   assert.equal(readText({ choices: [{ message: { content: [{ text: 'a' }, { text: 'b' }] } }] }), 'ab');

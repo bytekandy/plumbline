@@ -41,7 +41,13 @@ export const buildSystemPrompt = (site, claimKeys = []) =>
   `Issue types: ${site.issueTypes.join(', ')}. ` +
   `Statuses: ${site.statuses.join(', ')}. ` +
   `Projects: ${site.projects.join(', ')}. ` +
-  `Field names: ${site.fields.join(', ')}.` +
+  `Field names: ${site.fields.join(', ')}. ` +
+  // Pull request counts come from Jira's development panel, not from a field. Only the form below was
+  // checked against a live site. Anything else about builds, deployments or reviews stays inexpressible.
+  'One exception to the site-values rule: Jira can count open pull requests through the development panel. ' +
+  'For a policy about pull requests use exactly development[pullrequests].open > 0, for example ' +
+  '"No issue is Done with an open pull request" is statusCategory = Done AND development[pullrequests].open > 0. ' +
+  'Do not use any other development[...] form. Policies about builds, deployments, commits or code reviews are not expressible.' +
   (claimKeys.length > 0 ? buildClaimPrompt(claimKeys) : '');
 
 /**
