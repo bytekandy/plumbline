@@ -273,6 +273,39 @@ const RuleCard = ({ rule, onChange, onDelete }) => {
   );
 };
 
+// "5 promises: 2 tested, 1 partly, 1 judgment, 1 untested", then the sentences nobody tests.
+const CoverageBlock = ({ coverage }) => {
+  if (!coverage) return null;
+  if (coverage.state !== 'ok') return <Text>Coverage is unavailable right now. Plumbline could not read the page.</Text>;
+  const total = coverage.tested + coverage.partly_tested + coverage.judgment + coverage.untested;
+  if (total === 0) return null;
+  return (
+    <Stack space="space.100">
+      <Text>
+        {`${total} ${total === 1 ? 'promise' : 'promises'}: ${coverage.tested} tested, ${coverage.partly_tested} partly, ${coverage.judgment} judgment, ${coverage.untested} untested${coverage.truncated ? ' (long page, only the first part was read)' : ''}`}
+      </Text>
+      {coverage.untested_sentences.length > 0 ? (
+        <SectionMessage appearance="warning" title="Untested: nothing checks these promises">
+          <Stack space="space.050">
+            {coverage.untested_sentences.map((sentence) => (
+              <Text key={sentence}>{sentence}</Text>
+            ))}
+          </Stack>
+        </SectionMessage>
+      ) : null}
+      {coverage.partly_tested_sentences.length > 0 ? (
+        <SectionMessage appearance="information" title="Partly tested: a rule covers only part of these">
+          <Stack space="space.050">
+            {coverage.partly_tested_sentences.map((item) => (
+              <Text key={item.sentence}>{`${item.sentence} (${item.covered_percent}% covered)`}</Text>
+            ))}
+          </Stack>
+        </SectionMessage>
+      ) : null}
+    </Stack>
+  );
+};
+
 const App = () => {
   const context = useProductContext();
   const pageId = context?.extension?.content?.id;
@@ -281,6 +314,7 @@ const App = () => {
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null); // { checks } for the whole site
   const [pageDates, setPageDates] = useState(null); // { editedAt, verifiedAt }
+  const [coverage, setCoverage] = useState(null); // truth coverage of the page
 
   const load = useCallback(async () => {
     setError(null);
@@ -291,6 +325,7 @@ const App = () => {
         setRules(res.rules);
         setStats(res.stats ?? null);
         setPageDates(res.page ?? null);
+        setCoverage(res.coverage ?? null);
       }
     } catch (err) {
       setError(String(err?.message ?? err));
@@ -329,6 +364,7 @@ const App = () => {
           {`Last edited ${pageDates.editedAt ? formatTime(pageDates.editedAt) : 'unknown'} | Last verified ${pageDates.verifiedAt ? formatTime(pageDates.verifiedAt) : 'not yet'}`}
         </Text>
       ) : null}
+      <CoverageBlock coverage={coverage} />
       {stats ? <Text>{`${stats.checks} checks run | 0 Rovo credits per check | 0 Automation steps`}</Text> : null}
       {rules.length === 0 ? (
         <SectionMessage appearance="information" title="No policy tests on this page yet">

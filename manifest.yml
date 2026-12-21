@@ -96,6 +96,10 @@ modules:
         been in its current state (status_since). The text in "stamp" is ready to
         read out. If the current time (now) is later than valid_until, say the answer
         has expired and call the action again before relying on it.
+        get-page-truth also returns coverage. If untested_sentences is not empty, tell
+        the user those promises have no test and are opinion until a rule covers them.
+        If coverage.state is unavailable, say coverage could not be read and never
+        describe that as nothing being untested.
       conversationStarters:
         - Can I trust this page?
         - Which rules are failing in this space?

@@ -22,7 +22,8 @@ export const fetchPage = async (pageId) => {
   if (res.status === 404) return { status: 'missing' };
   if (!res.ok) throw new Error(`Page read failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
   const page = await res.json();
-  return { status: 'ok', title: page.title, text: htmlToText(page.body?.storage?.value ?? '') };
+  const html = page.body?.storage?.value ?? '';
+  return { status: 'ok', title: page.title, text: htmlToText(html), html };
 };
 
 /**

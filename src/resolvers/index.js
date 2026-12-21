@@ -8,6 +8,7 @@ import { canEditPage, fetchPage, fetchPageEditedAt, isPageId } from '../lib/page
 import { runRule } from '../lib/runner.js';
 import { displayStatus, textWarning } from '../lib/runlogic.js';
 import { hashSentence, sentencePresent } from '../lib/text.js';
+import { loadCoverage } from '../lib/coverage.js';
 import { oldestCheck } from '../lib/truth.js';
 import { viewsForViewer } from '../lib/viewer.js';
 
@@ -74,7 +75,9 @@ resolver.define('listPageRules', async ({ payload, context }) => {
   }
 
   const [views, stats, editedAt] = await Promise.all([viewsForViewer(rules), deps.store.getStats(), fetchPageEditedAt(payload.pageId)]);
-  return { ok: true, rules: views, stats, page: { editedAt, verifiedAt: oldestCheck(views) } };
+  // Coverage is worked out from the page as it is now, every time. Nothing is cached.
+  const coverage = await loadCoverage(fetchPage, payload.pageId, views);
+  return { ok: true, rules: views, stats, page: { editedAt, verifiedAt: oldestCheck(views) }, coverage };
 });
 
 // Step 1 of "Make this a rule": the AI writes a JQL, Jira checks it, we count violators.

@@ -1,4 +1,5 @@
 import { isPageId } from './pages.js';
+import { loadCoverage } from './coverage.js';
 import { pageTruth, ruleTruth, sortByConcern } from './truth.js';
 
 /**
@@ -31,7 +32,7 @@ const MAX_LISTED = 50;
 /** Rovo and MCP pass the inputs as properties of the first argument. */
 const input = (payload, name) => String(payload?.[name] ?? '').trim();
 
-export const createTruthActions = ({ store, canViewPage, viewsForViewer }) => {
+export const createTruthActions = ({ store, canViewPage, viewsForViewer, loadPage }) => {
   /** True when this installation holds no rules at all, on any page. */
   const hasNoRules = async () => (await store.listRules()).length === 0;
 
@@ -43,7 +44,8 @@ export const createTruthActions = ({ store, canViewPage, viewsForViewer }) => {
 
     const rules = await store.listRulesForPage(pageId);
     const views = await viewsForViewer(rules);
-    return { page_id: pageId, checked_at: new Date().toISOString(), ...pageTruth(views) };
+    const coverage = await loadCoverage(loadPage, pageId, views);
+    return { page_id: pageId, checked_at: new Date().toISOString(), ...pageTruth(views), coverage };
   };
 
   const checkPolicy = async (payload) => {

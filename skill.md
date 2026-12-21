@@ -51,6 +51,21 @@ The answer for the whole page has `now`, `valid_until` and a one-line `stamp` yo
 - A rule that has never run, or is paused, has no dates. Do not invent one.
 - A field that is missing from an answer means `null`. For example a rule that never passed has no `last_passed_at`.
 
+## Coverage: what nobody is checking
+
+`get-page-truth` also returns `coverage`, which reads the page as it is now and sorts its promises:
+
+- `tested`: a Plumbline rule checks this sentence. `tested_sentences` shows each rule's own state. A failing rule is still tested. Tested does not mean true.
+- `partly_tested`: a rule covers only part of the sentence. Treat the rest as untested.
+- `judgment`: soft or opinion sentences (should, may, "the design is clear"). A person decides these, Jira cannot.
+- `untested`: a hard promise (must, every, never, no X ...) that no rule checks. `untested_sentences` lists them. Treat each one as opinion, not fact, until a rule covers it.
+- `coverage_complete: false` means at least one hard promise is untested or only partly tested. It does not change `safe_to_trust`, which depends only on the rules.
+- `state: "unavailable"` means the page could not be read. No counts are given. Do not read that as "nothing is untested".
+- `truncated: true` means the page was long and only the first part was read.
+
+Tell the user when a promise you are about to rely on is untested.
+A rule about pull requests that says "No commits linked in Jira, so development data is missing" is not a pass. It means Jira has no development data to check.
+
 ## Restricted issues
 
 Answers are filtered for the person asking.
