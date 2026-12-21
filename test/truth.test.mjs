@@ -70,6 +70,13 @@ test('hidden violations are reported as a count, with no keys', () => {
   assert.deepEqual(r.issues.map((i) => i.key), ['A-1']);
 });
 
+test('data that changed since the last check is explained, not shown as a hidden issue', () => {
+  const r = ruleTruth(view({ shield: { hidden: 0, hiddenAtLeast: false, unavailable: false, changed: true } }, { result: 'fail', count: 1, sample: [] }), NOW);
+  assert.equal(r.hidden_violations, 0);
+  assert.equal(r.trusted, false);
+  assert.ok(r.problems.some((p) => /changed since the last check/.test(p)));
+});
+
 test('sortByConcern puts failing rules first', () => {
   const sorted = sortByConcern([{ id: 1, trusted: true, state: 'pass' }, { id: 2, trusted: false, state: 'fail' }, { id: 3, trusted: false, state: 'paused' }]);
   assert.deepEqual(sorted.map((r) => r.id), [2, 1, 3]);

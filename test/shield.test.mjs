@@ -83,3 +83,54 @@ test('truncated results report "at least"', () => {
   assert.equal(v.shield.hidden, 100);
   assert.equal(v.shield.hiddenAtLeast, true);
 });
+
+// ---- data that changed since the last run is not a permission gap ----
+
+const same = (count, keys) => async () => ({ count, truncated: false, issues: keys.map((key) => ({ key })) });
+
+test('policy: the viewer sees fewer only because Jira changed since the last run, so nothing is called hidden', async () => {
+  // Last run counted 1 (ENGS-8). Now neither the viewer nor the app finds anything.
+  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'ENGS-8', summary: 'x' }] })], {
+    searchAsViewer: same(0, []),
+    searchAsApp: same(0, []),
+  });
+  assert.equal(v.shield.hidden, 0);
+  assert.equal(v.shield.changed, true);
+});
+
+test('policy: a real restriction is still hidden when the app still sees the violators now', async () => {
+  const [v] = await shieldViews([failingPolicy()], {
+    searchAsViewer: same(2, ['X-1', 'X-2']),
+    searchAsApp: same(3, ['X-1', 'X-2', 'SECRET-9']),
+  });
+  assert.equal(v.shield.hidden, 1);
+  assert.equal(v.shield.changed, false);
+  assert.equal(JSON.stringify(v).includes('private'), false);
+});
+
+test('policy: new violators since the last run count against what the viewer cannot see', async () => {
+  const [v] = await shieldViews([failingPolicy()], {
+    searchAsViewer: same(2, ['X-1', 'X-2']),
+    searchAsApp: same(5, ['X-1', 'X-2', 'SECRET-9', 'SECRET-10', 'SECRET-11']),
+  });
+  assert.equal(v.shield.hidden, 3);
+  assert.equal(v.shield.changed, true);
+});
+
+test('policy: if the live app search fails, fall back to the stored count and hide (fail closed)', async () => {
+  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'ENGS-8', summary: 'x' }] })], {
+    searchAsViewer: same(0, []),
+    searchAsApp: async () => { throw new Error('503'); },
+  });
+  assert.equal(v.shield.hidden, 1);
+  assert.equal(v.shield.changed, false);
+});
+
+test('policy: the live app search is only asked when the viewer sees fewer than the stored count', async () => {
+  let asked = 0;
+  await shieldViews([failingPolicy()], {
+    searchAsViewer: same(3, ['X-1', 'X-2', 'SECRET-9']),
+    searchAsApp: async () => { asked += 1; return { count: 3, truncated: false, issues: [] }; },
+  });
+  assert.equal(asked, 0);
+});

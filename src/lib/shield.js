@@ -13,11 +13,14 @@
  *
  * Dependencies are passed in so tests do not need Jira:
  *   deps.searchAsViewer(jql)         => { count, truncated, issues: [{ key }] }   throws on failure
+ *   deps.searchAsApp(jql)            => { count, truncated, issues: [{ key }] }   optional, throws on failure
+ *     Asked only when the viewer sees fewer violators than the last stored run. It tells a real
+ *     permission gap (the app still sees them now) from Jira data that changed since the last run.
  *   deps.fetchStatesAsViewer(keys)   => { found: [{ key }], missing: [key] }      throws on failure
  */
 
 /** The shield info attached to every rule view. */
-const noShield = () => ({ hidden: 0, hiddenAtLeast: false, unavailable: false });
+const noShield = () => ({ hidden: 0, hiddenAtLeast: false, unavailable: false, changed: false });
 
 /**
  * Work out what one viewer may see for one rule view.
@@ -53,19 +56,28 @@ export const shieldView = (view, outcome) => {
 
   // Policy rules: the viewer's own search count shows how many violators they can see in total,
   // which is more exact than the capped sample. Claim rules: count the issues we had to hide.
+  //
+  // The stored count can be out of date: Jira data may have changed since the last run (a pull
+  // request was closed, an issue moved). When the viewer sees fewer than the stored count, the
+  // app searched again just now (`liveCount`), and hidden is measured against that. If the live
+  // app search failed or was not asked, we fall back to the stored count, which hides more (fail closed).
   let hidden;
   let hiddenAtLeast = false;
+  let changed = false;
   if (view.kind === 'claim') {
     hidden = claimStates.length - shownStates.length;
   } else {
-    hidden = Math.max(0, (last.count ?? 0) - (outcome.viewerCount ?? shownSample.length));
-    hiddenAtLeast = Boolean(last.truncated || outcome.viewerTruncated) && hidden > 0;
+    const storedCount = last.count ?? 0;
+    const baseCount = outcome.liveCount ?? storedCount;
+    hidden = Math.max(0, baseCount - (outcome.viewerCount ?? shownSample.length));
+    hiddenAtLeast = Boolean(last.truncated || outcome.liveTruncated || outcome.viewerTruncated) && hidden > 0;
+    changed = outcome.liveCount !== undefined && outcome.liveCount !== storedCount;
   }
 
   return {
     ...view,
     lastRun: { ...last, sample: shownSample, claimStates: shownStates },
-    shield: { hidden, hiddenAtLeast, unavailable: false },
+    shield: { hidden, hiddenAtLeast, unavailable: false, changed },
   };
 };
 
@@ -82,11 +94,22 @@ const askJira = async (view, deps) => {
     // A policy rule only has violators to protect when the last run failed.
     if (last.result !== 'fail' || (last.sample ?? []).length === 0) return null;
     const found = await deps.searchAsViewer(view.jql);
-    return {
+    const outcome = {
       visibleKeys: new Set(found.issues.map((issue) => issue.key)),
       viewerCount: found.count,
       viewerTruncated: found.truncated,
     };
+    // The viewer sees fewer than the last run counted: restricted issues, or data that changed since.
+    if (deps.searchAsApp && found.count < (last.count ?? 0)) {
+      try {
+        const live = await deps.searchAsApp(view.jql);
+        outcome.liveCount = live.count;
+        outcome.liveTruncated = live.truncated;
+      } catch {
+        // Could not tell the two cases apart: keep the stored count, so we hide rather than show.
+      }
+    }
+    return outcome;
   } catch (err) {
     return { unavailable: true, reason: String(err?.message ?? err).slice(0, 200) };
   }

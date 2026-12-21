@@ -168,6 +168,10 @@ const RuleCard = ({ rule, onChange, onDelete }) => {
           </Lozenge>
         ) : null}
 
+        {rule.shield?.changed ? (
+          <Lozenge appearance="moved">Jira changed since the last check. The issue list refreshes on the next run.</Lozenge>
+        ) : null}
+
         {last?.missingKeys?.length > 0 ? (
           <SectionMessage appearance="warning" title="The page mentions issues Jira cannot find">
             <Text>{last.missingKeys.join(', ')} (deleted, moved, or not visible to the app).</Text>

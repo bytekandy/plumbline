@@ -49,6 +49,7 @@ export const ruleTruth = (view, now) => {
   if (state !== 'paused' && last && stale) problems.push('The last check is more than 15 minutes old.');
   if (state !== 'paused' && SENTENCE_PROBLEMS[view.textState]) problems.push(SENTENCE_PROBLEMS[view.textState]);
   if (last?.missingKeys?.length > 0) problems.push(`Jira cannot find: ${last.missingKeys.join(', ')}.`);
+  if (view.shield?.changed) problems.push('Jira data changed since the last check, so the list of issues is not shown. The next check refreshes it.');
 
   const trusted = state === 'pass' && !stale && view.textState === 'ok' && !(last?.missingKeys?.length > 0);
 
