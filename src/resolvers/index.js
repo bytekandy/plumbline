@@ -4,10 +4,11 @@ import { compileSentence } from '../lib/compile.js';
 import { deps } from '../lib/deps.js';
 import { MAX_CLAIM_KEYS, extractIssueKeys, keysMissingFromJql } from '../lib/claims.js';
 import { enumerateIssues, fetchIssueStates, loadSite, validateJql } from '../lib/jira.js';
-import { canEditPage, fetchPage, isPageId } from '../lib/pages.js';
+import { canEditPage, fetchPage, fetchPageEditedAt, isPageId } from '../lib/pages.js';
 import { runRule } from '../lib/runner.js';
 import { displayStatus, textWarning } from '../lib/runlogic.js';
 import { hashSentence, sentencePresent } from '../lib/text.js';
+import { oldestCheck } from '../lib/truth.js';
 import { viewsForViewer } from '../lib/viewer.js';
 
 /**
@@ -72,8 +73,8 @@ resolver.define('listPageRules', async ({ payload, context }) => {
     }
   }
 
-  const [views, stats] = await Promise.all([viewsForViewer(rules), deps.store.getStats()]);
-  return { ok: true, rules: views, stats };
+  const [views, stats, editedAt] = await Promise.all([viewsForViewer(rules), deps.store.getStats(), fetchPageEditedAt(payload.pageId)]);
+  return { ok: true, rules: views, stats, page: { editedAt, verifiedAt: oldestCheck(views) } };
 });
 
 // Step 1 of "Make this a rule": the AI writes a JQL, Jira checks it, we count violators.

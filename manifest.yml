@@ -91,6 +91,11 @@ modules:
         returned, and say when it was last checked.
         If a result says some violations are hidden, report the count and never
         try to reveal them.
+        Every answer carries a best-before stamp. Quote it: say when the rule was
+        checked, until when it can be trusted (valid_until), and since when it has
+        been in its current state (status_since). The text in "stamp" is ready to
+        read out. If the current time (now) is later than valid_until, say the answer
+        has expired and call the action again before relying on it.
       conversationStarters:
         - Can I trust this page?
         - Which rules are failing in this space?

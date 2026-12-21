@@ -102,6 +102,9 @@ export const createTruthActions = ({ store, canViewPage, viewsForViewer }) => {
       trusted: rule.trusted,
       violations: rule.violations,
       last_checked: rule.last_checked,
+      valid_until: rule.valid_until,
+      status_since: rule.status_since,
+      stamp: rule.stamp,
       problems: rule.problems,
     }));
     return {

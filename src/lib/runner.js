@@ -78,6 +78,59 @@ const checkViolations = async (rule, deps) => {
 };
 
 /**
+ * Rules saved before the stamp existed have no `statusSince` or `lastPassedAt`. Work them out once from
+ * the evidence ledger. The ledger only gets a line when something changed (plus an hourly heartbeat),
+ * so the oldest line of the current unbroken streak is when the rule entered its state.
+ * `lastPass` can lag by up to the hour between heartbeats, which is why it is only used for old rules.
+ */
+const readLedgerHistory = async (rule, result, deps) => {
+  const lines = await deps.store.listRuns(rule.id, LEDGER_KEEP); // newest first
+  let streakStart = null;
+  for (const line of lines) {
+    if (line.result !== result) break;
+    streakStart = line.at;
+  }
+  return { streakStart, lastPass: lines.find((line) => line.result === RESULT.PASS)?.at ?? null };
+};
+
+/**
+ * The stamp fields the runner keeps on each rule:
+ *   statusSince       when the rule entered its current result (pass, fail or error), and how we know
+ *   lastPassedAt      the most recent pass we saw, or null if there never was one
+ */
+const nextStamp = (fresh, run, history) => {
+  const previous = fresh.lastRun?.result;
+  const changed = previous !== run.result;
+
+  let since;
+  let source;
+  if (fresh.statusSince && !changed) {
+    since = fresh.statusSince;
+    source = fresh.statusSinceSource ?? 'observed';
+  } else if (changed && fresh.lastRun) {
+    since = run.at;
+    source = 'observed';
+  } else if (!fresh.lastRun) {
+    since = run.at;
+    source = 'first_seen';
+  } else if (history?.streakStart) {
+    since = history.streakStart;
+    source = 'ledger';
+  } else {
+    // An older rule with an empty ledger: the last run we know about is the best we have.
+    since = fresh.lastRun.at;
+    source = 'first_seen';
+  }
+
+  let lastPassedAt;
+  if (run.result === RESULT.PASS) lastPassedAt = run.at;
+  else if (fresh.lastPassedAt !== undefined) lastPassedAt = fresh.lastPassedAt;
+  else lastPassedAt = history?.lastPass ?? null;
+
+  return { statusSince: since, statusSinceSource: source, lastPassedAt };
+};
+
+/**
  * Run one rule now. Saves the outcome on the rule and, when it matters, in the ledger.
  * Returns { rule, run, recorded } or null if the rule was deleted while we worked.
  */
@@ -96,11 +149,16 @@ export const runRule = async (rule, deps, { manual = false, now = Date.now() } =
     ...outcome,
   };
 
+  // Only rules from before the stamp existed need the ledger. Brand new rules have nothing to read.
+  const needsHistory = Boolean(rule.lastRun) && (rule.statusSince === undefined || rule.lastPassedAt === undefined);
+  const history = needsHistory ? await readLedgerHistory(rule, run.result, deps) : null;
+
   let recorded = false;
   const saved = await deps.store.patchRule(rule.id, (fresh) => {
     recorded = shouldRecord(fresh.lastRecorded, run, { now, manual });
     return {
       ...fresh,
+      ...nextStamp(fresh, run, history),
       textState,
       lastRun: run,
       lastRecorded: recorded ? { atMs: now, signature: runSignature(run) } : fresh.lastRecorded,

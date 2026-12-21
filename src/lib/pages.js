@@ -26,6 +26,22 @@ export const fetchPage = async (pageId) => {
 };
 
 /**
+ * When was the page last edited (the date of its current version, by anyone)? Used for the macro's
+ * "Last edited" line. No body is requested, so this is a small call. Returns null if it cannot be read,
+ * and the macro then simply leaves the date out.
+ */
+export const fetchPageEditedAt = async (pageId) => {
+  if (!isPageId(pageId)) return null;
+  try {
+    const res = await api.asApp().requestConfluence(route`/wiki/api/v2/pages/${pageId}`, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    return (await res.json()).version?.createdAt ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * May the person who clicked this button edit the page?
  * Uses `asUser()`, so Confluence itself answers with that person's permissions.
  * We use it to protect actions that create, pause or delete rules.

@@ -15,6 +15,9 @@ export const toView = (rule) => ({
   kind: rule.kind ?? 'policy',
   claimKeys: rule.claimKeys ?? [],
   textState: rule.textState ?? null,
+  statusSince: rule.statusSince ?? null,
+  statusSinceSource: rule.statusSinceSource ?? null,
+  lastPassedAt: rule.lastPassedAt ?? null,
   lastRun: rule.lastRun
     ? {
         at: rule.lastRun.at,

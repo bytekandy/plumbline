@@ -9,6 +9,36 @@ import { RESULT } from './runlogic.js';
 
 // The runner fires every 5 minutes. Three missed runs in a row and we no longer vouch for the result.
 export const STALE_AFTER_MS = 15 * 60 * 1000;
+// The runner's interval. Quoted in every stamp so an agent knows how often the answer is refreshed.
+export const RECHECK_EVERY_MINUTES = 5;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "22:00 UTC" when the moment is on today's UTC date, otherwise "19 Dec 09:30 UTC". Plain text for clients that only show text. */
+const formatMoment = (iso, now) => {
+  const d = new Date(iso);
+  const time = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+  const sameDay = d.toISOString().slice(0, 10) === new Date(now).toISOString().slice(0, 10);
+  return sameDay ? time : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${time}`;
+};
+
+const STATE_WORDS = {
+  pass: { label: 'Passing', verb: 'passing' },
+  fail: { label: 'Failing', verb: 'failing' },
+  error: { label: 'Check failed', verb: 'erroring' },
+};
+
+/** One sentence an agent can read even if its client drops the structured fields. Never names an issue. */
+const stampLine = ({ state, checkedAt, validUntil, stale, statusSince, lastPassedAt }, now) => {
+  if (state === 'paused') return 'Paused, not being checked.';
+  if (state === 'not_run' || !checkedAt) return 'Not checked yet.';
+  const words = STATE_WORDS[state] ?? STATE_WORDS.error;
+  const parts = [`${words.label}, checked ${formatMoment(checkedAt, now)}`];
+  parts.push(stale ? `expired at ${formatMoment(validUntil, now)}` : `trust until ${formatMoment(validUntil, now)}`);
+  if (statusSince) parts.push(`${words.verb} since ${formatMoment(statusSince, now)}`);
+  if (state !== 'pass' && lastPassedAt) parts.push(`last passed ${formatMoment(lastPassedAt, now)}`);
+  return `${parts.join(', ')}. Re-checked every ${RECHECK_EVERY_MINUTES} minutes.`;
+};
 
 const SENTENCE_PROBLEMS = {
   changed: 'The sentence on the page was edited after it was approved, so the check may test something else.',
@@ -53,6 +83,13 @@ export const ruleTruth = (view, now) => {
 
   const trusted = state === 'pass' && !stale && view.textState === 'ok' && !(last?.missingKeys?.length > 0);
 
+  // The stamp. All of it is read from what the runner already measured, never guessed.
+  // A rule that was never checked, or is paused, has no dates.
+  const hasStamp = state !== 'paused' && checkedMs !== null;
+  const validUntil = hasStamp ? new Date(checkedMs + STALE_AFTER_MS).toISOString() : null;
+  const statusSince = view.statusSince ?? null;
+  const lastPassedAt = view.lastPassedAt ?? null;
+
   return {
     rule_id: view.id,
     page_id: view.pageId,
@@ -64,6 +101,16 @@ export const ruleTruth = (view, now) => {
     violations: last?.result === RESULT.FAIL ? last.count : 0,
     violations_truncated: Boolean(last?.truncated),
     last_checked: last?.at ?? null,
+    valid_until: validUntil,
+    recheck_every_minutes: RECHECK_EVERY_MINUTES,
+    status_since: statusSince,
+    status_since_source: statusSince ? view.statusSinceSource ?? null : null,
+    last_passed_at: lastPassedAt,
+    sentence_changed_since_approval: view.textState === 'changed',
+    stamp: stampLine(
+      { state, checkedAt: last?.at ?? null, validUntil, stale, statusSince, lastPassedAt },
+      now,
+    ),
     stale,
     sentence_state: view.textState ?? 'unknown',
     problems,
@@ -96,14 +143,41 @@ export const pageTruth = (views, now = Date.now()) => {
       ? ['No active Plumbline rules on this page, so nothing here has been verified.']
       : active.filter((rule) => !rule.trusted).map((rule) => `"${rule.sentence}": ${rule.problems.join(' ')}`);
 
+  // The page is only as fresh as its oldest active rule. One rule that never ran means no date at all.
+  const untilValues = active.map((rule) => rule.valid_until);
+  const validUntil = active.length === 0 || untilValues.some((value) => value === null)
+    ? null
+    : untilValues.reduce((earliest, value) => (value < earliest ? value : earliest));
+
+  let stamp;
+  if (verdict === 'unmonitored') stamp = 'No active Plumbline rules on this page. Nothing here has been verified.';
+  else if (verdict === 'trusted') stamp = `Trusted: every active rule passes. Valid until ${formatMoment(validUntil, now)}. Re-checked every ${RECHECK_EVERY_MINUTES} minutes.`;
+  else {
+    const attention = active.filter((rule) => !rule.trusted).length;
+    stamp = `Not safe to trust: ${attention} of ${active.length} active rules need attention. Re-checked every ${RECHECK_EVERY_MINUTES} minutes.`;
+  }
+
   return {
     safe_to_trust: verdict === 'trusted',
     verdict,
+    now: new Date(now).toISOString(),
+    valid_until: validUntil,
+    stamp,
     reasons,
     active_rules: active.length,
     paused_rules: rules.length - active.length,
     rules,
   };
+};
+
+/**
+ * "Last verified" for a page: the OLDEST last check among its active rules, because the page is only
+ * as freshly verified as its stalest rule. Null when there are no active rules or one has never run.
+ */
+export const oldestCheck = (views) => {
+  const active = views.filter((view) => view.status !== 'paused');
+  if (active.length === 0 || active.some((view) => !view.lastRun?.at)) return null;
+  return active.map((view) => view.lastRun.at).reduce((oldest, at) => (at < oldest ? at : oldest));
 };
 
 /** Failing and out-of-date rules first, then the rest. Used when listing many rules. */

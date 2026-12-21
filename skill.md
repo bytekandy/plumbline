@@ -37,6 +37,19 @@ Call `check-policy` only when you need to explain why one rule failed.
 - A rule with `kind: "policy"` lists the issues that break it. `violations` is the real count.
 - `stale: true`, an errored check, a changed sentence or a missing issue all make a rule untrusted.
 
+## The best-before stamp
+
+Every answer says how long it can be trusted.
+Each rule has `last_checked`, `valid_until`, `recheck_every_minutes`, `status_since` and `last_passed_at`.
+The answer for the whole page has `now`, `valid_until` and a one-line `stamp` you can quote.
+
+- `valid_until` is the time after which Plumbline itself stops vouching for the result. It is 15 minutes after the last check, and rules are re-checked every 5 minutes.
+- Compare `valid_until` with `now`. If `now` is later, the answer has expired. Call the tool again before you rely on it, and say so if it is still expired.
+- `status_since` is when the rule entered its current state. `status_since_source` says how Plumbline knows: `observed` (seen changing), `ledger` (read from the history of an older rule) or `first_seen` (the earliest check it has, so the real start may be earlier).
+- `last_passed_at` is the last time the rule passed. On a failing rule it tells you how long the sentence was true. `null` means it never passed in the history Plumbline has.
+- `sentence_changed_since_approval: true` means the page text was edited after a person approved the test. The test may now check something else.
+- A rule that has never run, or is paused, has no dates. Do not invent one.
+
 ## Restricted issues
 
 Answers are filtered for the person asking.

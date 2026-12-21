@@ -280,6 +280,7 @@ const App = () => {
   const [rules, setRules] = useState(null); // null = loading
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null); // { checks } for the whole site
+  const [pageDates, setPageDates] = useState(null); // { editedAt, verifiedAt }
 
   const load = useCallback(async () => {
     setError(null);
@@ -289,6 +290,7 @@ const App = () => {
       else {
         setRules(res.rules);
         setStats(res.stats ?? null);
+        setPageDates(res.page ?? null);
       }
     } catch (err) {
       setError(String(err?.message ?? err));
@@ -322,6 +324,11 @@ const App = () => {
   return (
     <Stack space="space.200">
       {/* Zero-Burn Counter: every check is plain JQL, so none uses Rovo credits or Automation steps. */}
+      {rules.length > 0 && pageDates ? (
+        <Text>
+          {`Last edited ${pageDates.editedAt ? formatTime(pageDates.editedAt) : 'unknown'} | Last verified ${pageDates.verifiedAt ? formatTime(pageDates.verifiedAt) : 'not yet'}`}
+        </Text>
+      ) : null}
       {stats ? <Text>{`${stats.checks} checks run | 0 Rovo credits per check | 0 Automation steps`}</Text> : null}
       {rules.length === 0 ? (
         <SectionMessage appearance="information" title="No policy tests on this page yet">
