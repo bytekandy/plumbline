@@ -18,6 +18,14 @@ import { sentencePresent } from './text.js';
 export const SAMPLE_SIZE = 25; // violating issues kept in each ledger line
 export const LEDGER_KEEP = 1000; // ledger lines kept per rule
 
+// Guard for rules that read Jira's development panel (pull requests, commits). On a site with no linked
+// repository, "0 open pull requests" would read as a pass. One probe asks whether ANY issue has a linked
+// commit. The probe is a proxy: it also reads zero when a repository is connected but no commit names an issue.
+export const DEV_DATA_PROBE = 'development[commits].all > 0';
+export const NO_DEV_DATA =
+  'No commits linked in Jira, so development data is missing. Connect a repository and put issue keys in branch names or commit messages. This is not a pass.';
+const usesDevelopmentData = (jql) => /development\[/i.test(jql ?? '');
+
 /** Is the approved sentence still on its page? */
 const checkSentence = async (rule, deps) => {
   try {
@@ -64,6 +72,11 @@ const checkViolations = async (rule, deps) => {
       }
     }
     const found = await deps.enumerate(rule.jql);
+    // A development rule that finds nothing proves nothing unless Jira has development data at all.
+    if (found.count === 0 && usesDevelopmentData(rule.jql)) {
+      const probe = await deps.enumerate(DEV_DATA_PROBE, { maxIssues: 1, pageSize: 1 });
+      if (probe.count === 0) throw new Error(NO_DEV_DATA);
+    }
     return {
       result: resultFromCount(found.count),
       count: found.count,
