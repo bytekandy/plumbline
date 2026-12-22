@@ -1,0 +1,11 @@
+{
+  "name": "plumbline",
+  "owner": { "name": "bytekandy" },
+  "plugins": [
+    {
+      "name": "plumbline",
+      "source": "./",
+      "description": "Unit tests for your wiki and your AI's brain. Lets Claude check a Confluence page against live Jira before trusting it."
+    }
+  ]
+}
