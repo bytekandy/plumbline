@@ -45,7 +45,20 @@ That one answer also tells you how far it can be relied on:
 - **It does not guess.** If a check errors, or the sentence was edited after approval, the page is not reported as safe.
 - **Repeating it uses no AI.** A scheduled check costs 0 Rovo credits and 0 Automation steps.
 
-## Use it with Claude Code
+## Use it through MCP
+
+Stilltrue's tools are a standard remote MCP server, so you are not limited to one assistant or to command line tools.
+Any app that can connect to a remote MCP server and sign in with OAuth should work, such as a desktop app, a web assistant, an editor or a coding agent.
+We use Claude Code in the steps below, and we have not tested the other apps.
+
+The server address to add in your app is:
+
+```
+https://mcp.atlassian.com/forge/3cb9ec4c-a76d-4ef9-a115-44721d251471
+```
+
+In Codex, for example, run `codex mcp add stilltrue --url` followed by that address, then `codex mcp login stilltrue`.
+In other apps, look for the setting that adds a custom or remote MCP server.
 
 You do not need to clone this repository to use Stilltrue.
 The MCP server is hosted by Atlassian, and the plugin below only adds the skill and the connection.
@@ -56,7 +69,7 @@ The MCP server is hosted by Atlassian, and the plugin below only adds the skill 
 2. A site admin enabling Stilltrue's tools. In admin.atlassian.com open Apps, then Sites, then your site, then Connected apps. Open the Stilltrue entry that is connected to Confluence, then Details, then Enable tools. Tools are off by default.
 3. At least one Stilltrue rule on a Confluence page you want to check.
 
-### Install the plugin
+### Install the plugin in Claude Code
 
 Run these inside Claude Code.
 They install the skill and the connection together.
