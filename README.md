@@ -67,6 +67,7 @@ They install the skill and the connection together.
 ```
 
 Then run `/mcp`, pick `stilltrue`, and sign in to your Atlassian site.
+**Your site is missing from the sign-in list?** The list may show only some of your sites. This usually means Stilltrue's tools are still off on the missing site: turn them on as described in step 2 above, wait a minute, then sign in again. Also check that Stilltrue is installed on that site, and that your browser is logged in with the Atlassian account that uses it.
 Claude Code downloads everything itself from this public repository.
 
 ### Without the plugin
