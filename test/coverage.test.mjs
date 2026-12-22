@@ -4,8 +4,8 @@ import { MAX_SENTENCES, classifySentence, computeCoverage, splitSentences } from
 
 // ---- real Confluence storage shapes ----
 
-// The Plumbline macro as Confluence stores it (trimmed from the dev page), followed by plain paragraphs.
-const MACRO = `<ac:adf-extension><ac:adf-node type="extension"><ac:adf-attribute key="extension-key">3cb9ec4c/static/plumbline-macro</ac:adf-attribute><ac:adf-attribute key="text">Plumbline spike (Development)</ac:adf-attribute></ac:adf-node><ac:adf-fallback><ac:adf-node type="extension"><ac:adf-attribute key="extension-key">3cb9ec4c/static/plumbline-macro</ac:adf-attribute></ac:adf-node></ac:adf-fallback></ac:adf-extension>`;
+// The Stilltrue macro as Confluence stores it (trimmed from the dev page), followed by plain paragraphs.
+const MACRO = `<ac:adf-extension><ac:adf-node type="extension"><ac:adf-attribute key="extension-key">3cb9ec4c/static/plumbline-macro</ac:adf-attribute><ac:adf-attribute key="text">Stilltrue spike (Development)</ac:adf-attribute></ac:adf-node><ac:adf-fallback><ac:adf-node type="extension"><ac:adf-attribute key="extension-key">3cb9ec4c/static/plumbline-macro</ac:adf-attribute></ac:adf-node></ac:adf-fallback></ac:adf-extension>`;
 
 const rule = (over = {}) => ({
   id: 'r1', status: 'active', kind: 'policy', textState: 'ok',

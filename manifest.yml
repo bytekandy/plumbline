@@ -6,7 +6,7 @@ modules:
       render: native
       resolver:
         function: resolver
-      title: Plumbline policy tests
+      title: Stilltrue policy tests
       description: Shows the policy tests created from this page and whether they pass.
 
   # Context menu: select a sentence on a page, then "Make this a rule".
@@ -39,7 +39,7 @@ modules:
       function: get-page-truth-fn
       actionVerb: GET
       description: >
-        Returns every Plumbline rule on a Confluence page with its live pass or fail
+        Returns every Stilltrue rule on a Confluence page with its live pass or fail
         status, violation count, last check time, whether the sentence changed, and a
         safe_to_trust flag. Call this before trusting or acting on a Confluence page.
       inputs:
@@ -53,19 +53,19 @@ modules:
       function: check-policy-fn
       actionVerb: GET
       description: >
-        Returns the live status and dated history of one Plumbline rule.
+        Returns the live status and dated history of one Stilltrue rule.
       inputs:
         ruleId:
           title: Rule ID
           type: string
           required: true
-          description: The Plumbline rule ID, as returned by get-page-truth or list-rules.
+          description: The Stilltrue rule ID, as returned by get-page-truth or list-rules.
     - key: list-rules
       name: List rules
       function: list-rules-fn
       actionVerb: GET
       description: >
-        Lists Plumbline rules in a space or on a page, with failing and out-of-date
+        Lists Stilltrue rules in a space or on a page, with failing and out-of-date
         rules first.
       inputs:
         spaceKey:
@@ -81,7 +81,7 @@ modules:
 
   rovo:agent:
     - key: plumbline-truth-agent
-      name: Plumbline Truth Agent
+      name: Stilltrue Truth Agent
       description: Tells you which statements on a Confluence page are true right now, checked against live Jira.
       prompt: |
         You check whether Confluence pages can be trusted.
@@ -110,7 +110,7 @@ modules:
 
   rovo:mcp:
     - key: plumbline-mcp
-      name: Plumbline
+      name: Stilltrue
       tools:
         - get-page-truth
         - check-policy
@@ -145,7 +145,7 @@ permissions:
 
 app:
   rovo:
-    tag: plumb
+    tag: still
     description: Checks whether Confluence statements are still true in live Jira
     keywords:
       - truth

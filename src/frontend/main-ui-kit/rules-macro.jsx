@@ -22,7 +22,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 
 /**
- * The Plumbline macro: shows every rule that came from this page, with a pass/fail badge,
+ * The Stilltrue macro: shows every rule that came from this page, with a pass/fail badge,
  * the issues that break it, and the evidence ledger.
  */
 
@@ -161,7 +161,7 @@ const RuleCard = ({ rule, onChange, onDelete }) => {
 
         {/* Mirror Shield: issues this viewer may not open are counted, never named. */}
         {rule.shield?.unavailable ? (
-          <Lozenge appearance="moved">Issue details hidden: Plumbline could not confirm your Jira permissions.</Lozenge>
+          <Lozenge appearance="moved">Issue details hidden: Stilltrue could not confirm your Jira permissions.</Lozenge>
         ) : rule.shield?.hidden > 0 ? (
           <Lozenge appearance="moved">
             {`${rule.shield.hidden}${rule.shield.hiddenAtLeast ? '+' : ''} restricted ${rule.kind === 'claim' ? 'issue' : 'violation'}${rule.shield.hidden === 1 ? '' : 's'} hidden. Your Jira permissions do not grant access.`}
@@ -276,7 +276,7 @@ const RuleCard = ({ rule, onChange, onDelete }) => {
 // "5 promises: 2 tested, 1 partly, 1 judgment, 1 untested", then the sentences nobody tests.
 const CoverageBlock = ({ coverage }) => {
   if (!coverage) return null;
-  if (coverage.state !== 'ok') return <Text>Coverage is unavailable right now. Plumbline could not read the page.</Text>;
+  if (coverage.state !== 'ok') return <Text>Coverage is unavailable right now. Stilltrue could not read the page.</Text>;
   const total = coverage.tested + coverage.partly_tested + coverage.judgment + coverage.untested;
   if (total === 0) return null;
   return (
@@ -339,14 +339,14 @@ const App = () => {
   if (!pageId) {
     // Without a page id we cannot know which rules to show. Say so.
     return (
-      <SectionMessage appearance="warning" title="Plumbline could not read the page id">
+      <SectionMessage appearance="warning" title="Stilltrue could not read the page id">
         <Text>Publish the page and reload it.</Text>
       </SectionMessage>
     );
   }
   if (error) {
     return (
-      <SectionMessage appearance="error" title="Plumbline could not load the rules">
+      <SectionMessage appearance="error" title="Stilltrue could not load the rules">
         <Text>{error}</Text>
       </SectionMessage>
     );

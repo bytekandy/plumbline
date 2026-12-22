@@ -125,7 +125,7 @@ const App = () => {
       <Stack space="space.200">
         <SectionMessage appearance="success" title={saved.updatedExisting ? 'Rule updated' : 'Rule saved'}>
           <Text>
-            Status right now: {saved.rule.display.label}. It is re-checked every 5 minutes. Add the Plumbline macro to the page (type /Plumbline) to see it there.
+            Status right now: {saved.rule.display.label}. It is re-checked every 5 minutes. Add the Stilltrue macro to the page (type /Stilltrue) to see it there.
           </Text>
         </SectionMessage>
       </Stack>,

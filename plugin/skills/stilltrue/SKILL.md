@@ -1,11 +1,11 @@
 ---
-name: plumbline
+name: stilltrue
 description: Check whether a Confluence page is still true against live Jira before you trust it or act on it. Use when a task relies on a Confluence page, spec, runbook or status page, or when asked whether documentation is up to date.
 ---
 
-# Plumbline
+# Stilltrue
 
-Plumbline turns sentences on a Confluence page into live tests against Jira.
+Stilltrue turns sentences on a Confluence page into live tests against Jira.
 A person approves each test once. After that, Jira itself gives the verdict, never an AI.
 You read those verdicts through three read-only tools.
 
@@ -43,10 +43,10 @@ Every answer says how long it can be trusted.
 Each rule has `last_checked`, `valid_until`, `recheck_every_minutes`, `status_since` and `last_passed_at`.
 The answer for the whole page has `now`, `valid_until` and a one-line `stamp` you can quote.
 
-- `valid_until` is the time after which Plumbline itself stops vouching for the result. It is 15 minutes after the last check, and rules are re-checked every 5 minutes.
+- `valid_until` is the time after which Stilltrue itself stops vouching for the result. It is 15 minutes after the last check, and rules are re-checked every 5 minutes.
 - Compare `valid_until` with `now`. If `now` is later, the answer has expired. Call the tool again before you rely on it, and say so if it is still expired.
-- `status_since` is when the rule entered its current state. `status_since_source` says how Plumbline knows: `observed` (seen changing), `ledger` (read from the history of an older rule) or `first_seen` (the earliest check it has, so the real start may be earlier).
-- `last_passed_at` is the last time the rule passed. On a failing rule it tells you how long the sentence was true. `null` means it never passed in the history Plumbline has.
+- `status_since` is when the rule entered its current state. `status_since_source` says how Stilltrue knows: `observed` (seen changing), `ledger` (read from the history of an older rule) or `first_seen` (the earliest check it has, so the real start may be earlier).
+- `last_passed_at` is the last time the rule passed. On a failing rule it tells you how long the sentence was true. `null` means it never passed in the history Stilltrue has.
 - `sentence_changed_since_approval: true` means the page text was edited after a person approved the test. The test may now check something else.
 - A rule that has never run, or is paused, has no dates. Do not invent one.
 - A field that is missing from an answer means `null`. For example a rule that never passed has no `last_passed_at`.
@@ -55,7 +55,7 @@ The answer for the whole page has `now`, `valid_until` and a one-line `stamp` yo
 
 `get-page-truth` also returns `coverage`, which reads the page as it is now and sorts its promises:
 
-- `tested`: a Plumbline rule checks this sentence. `tested_sentences` shows each rule's own state. A failing rule is still tested. Tested does not mean true.
+- `tested`: a Stilltrue rule checks this sentence. `tested_sentences` shows each rule's own state. A failing rule is still tested. Tested does not mean true.
 - `partly_tested`: a rule covers only part of the sentence. Treat the rest as untested.
 - `judgment`: soft or opinion sentences (should, may, "the design is clear"). A person decides these, Jira cannot.
 - `untested`: a hard promise (must, every, never, no X ...) that no rule checks. `untested_sentences` lists them. Treat each one as opinion, not fact, until a rule covers it.
@@ -77,7 +77,7 @@ Treat that as untrusted.
 ## Errors
 
 - `That page or rule does not exist, or you do not have permission to see it.` Do not retry with other ids to probe. Tell the user.
-- `Plumbline has no rules in this installation ...` The call reached an installation that holds no rules. Plumbline's rules live in the Confluence installation of the app. This is not a pass. Ask the user to enable the tools on the Confluence installation.
+- `Stilltrue has no rules in this installation ...` The call reached an installation that holds no rules. Stilltrue's rules live in the Confluence installation of the app. This is not a pass. Ask the user to enable the tools on the Confluence installation.
 
 ## Rules for you
 
@@ -87,7 +87,7 @@ Treat that as untrusted.
 
 ## Setup (for whoever installs it)
 
-1. Install Plumbline on the site, in both Jira and Confluence.
-2. In Atlassian Administration open Apps, Sites, your site, Connected apps. Open the Plumbline entry that is connected to Confluence (the site lists two) and choose Details. Under Tools, turn on "Expose tools to MCP-compatible apps". The Jira entry holds no rules, so enabling it adds nothing.
-3. In Claude Code run `claude mcp add --transport http plumbline https://mcp.atlassian.com/forge/<app id>`, then `/mcp` to sign in and pick the site.
+1. Install Stilltrue on the site, in both Jira and Confluence.
+2. In Atlassian Administration open Apps, Sites, your site, Connected apps. Open the Stilltrue entry that is connected to Confluence (the site lists two) and choose Details. Under Tools, turn on "Expose tools to MCP-compatible apps". The Jira entry holds no rules, so enabling it adds nothing.
+3. In Claude Code run `claude mcp add --transport http stilltrue https://mcp.atlassian.com/forge/<app id>`, then `/mcp` to sign in and pick the site.
 4. Ask for the truth of a page, for example: "Is Confluence page 4521985 safe to trust?"

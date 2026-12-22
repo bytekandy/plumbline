@@ -1,17 +1,17 @@
-# Plumbline privacy policy
+# Stilltrue privacy policy
 
 Last updated: 2026-12-21
 
-Plumbline is an Atlassian Forge app.
+Stilltrue is an Atlassian Forge app.
 It turns sentences on Confluence pages into checks that run against live Jira data.
 This page says what the app stores, what it sends, and who can see it.
 
 ## Short version
 
-- Plumbline runs on Atlassian's Forge platform and keeps its data in Forge storage for your site.
+- Stilltrue runs on Atlassian's Forge platform and keeps its data in Forge storage for your site.
 - It makes no network calls to anything outside Atlassian. The app declares no external egress.
 - The only AI step is writing a Jira query from a sentence, once, through Atlassian's Forge LLM module.
-- Plumbline stores the Atlassian account ID of the person who approved each rule.
+- Stilltrue stores the Atlassian account ID of the person who approved each rule.
 - The developer does not receive your page or issue content.
 
 ## What the app stores
@@ -34,7 +34,7 @@ The app never writes to Jira or Confluence.
 
 ## What is sent to the AI
 
-When someone asks Plumbline to write a test, the app sends this to the Forge LLM module (model: Claude):
+When someone asks Stilltrue to write a test, the app sends this to the Forge LLM module (model: Claude):
 
 - the sentence, and any issue keys it names,
 - the names of your site's priorities, issue types, statuses, fields and projects, so the query uses real names.
@@ -47,21 +47,21 @@ The AI never decides whether a rule passes.
 ## Who can see what
 
 - Checks run as the app, so the ledger holds issues the app can see.
-- When a person opens the macro, or an agent calls a Plumbline tool for them, Plumbline asks Jira again as that person.
+- When a person opens the macro, or an agent calls a Stilltrue tool for them, Stilltrue asks Jira again as that person.
 - Issues the person cannot see are counted, never named, and their summaries are not shown.
-- If Plumbline cannot confirm what the person may see, it shows no issue details at all.
+- If Stilltrue cannot confirm what the person may see, it shows no issue details at all.
 - A person who cannot open a page cannot read that page's rules.
 
 ## Rovo agent and MCP tools
 
-Plumbline provides three read-only tools: `get-page-truth`, `check-policy` and `list-rules`.
+Stilltrue provides three read-only tools: `get-page-truth`, `check-policy` and `list-rules`.
 They are used by a Rovo agent inside Atlassian and by external MCP clients that a site admin has enabled.
 External clients sign in with the person's Atlassian account, and the answers follow the rules above.
 The tools cannot create, change or delete anything.
 
 ## Sharing
 
-Plumbline does not sell your data and does not share it with third parties.
+Stilltrue does not sell your data and does not share it with third parties.
 The app has no analytics or tracking of its own.
 Atlassian may collect usage and log data about the app under its own terms.
 
@@ -77,4 +77,4 @@ If this policy changes, the date at the top changes with it.
 
 ## Contact
 
-Questions or deletion requests: open an issue at https://github.com/bytekandy/plumbline/issues
+Questions or deletion requests: open an issue at https://github.com/bytekandy/stilltrue/issues

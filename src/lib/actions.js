@@ -19,12 +19,12 @@ import { pageTruth, ruleTruth, sortByConcern } from './truth.js';
 export const NOT_VISIBLE = 'That page or rule does not exist, or you do not have permission to see it.';
 
 /**
- * Forge keeps storage separate for each installation of an app. Plumbline's rules are written
+ * Forge keeps storage separate for each installation of an app. Stilltrue's rules are written
  * by the Confluence installation, so the Jira installation has an empty store.
  * Without this message, an agent asking through Jira would read "no rules" as "nothing to worry about".
  */
 export const NO_RULES_HERE =
-  "Plumbline has no rules in this installation. Plumbline's rules live in Confluence (select a sentence on a page and choose Make this a rule). " +
+  "Stilltrue has no rules in this installation. Stilltrue's rules live in Confluence (select a sentence on a page and choose Make this a rule). " +
   'If you are asking through Jira, ask through Confluence instead. This is not a pass: nothing was checked.';
 
 const MAX_LISTED = 50;

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "plumbline": {
+    "stilltrue": {
       "type": "http",
       "url": "https://mcp.atlassian.com/forge/3cb9ec4c-a76d-4ef9-a115-44721d251471"
     }

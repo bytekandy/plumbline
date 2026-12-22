@@ -10,6 +10,6 @@ const BUDGET_MS = 100 * 1000;
  */
 export const runner = async () => {
   const summary = await runDue(deps, { budgetMs: BUDGET_MS });
-  console.log(`Plumbline runner: ${JSON.stringify(summary)}`);
+  console.log(`Stilltrue runner: ${JSON.stringify(summary)}`);
   return summary;
 };

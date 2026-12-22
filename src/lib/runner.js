@@ -205,7 +205,7 @@ export const runDue = async (deps, { budgetMs, now = () => Date.now() }) => {
     } catch (err) {
       // Storage failed or similar. Count it and move on to the next rule.
       summary.failedToRun += 1;
-      console.error(`Plumbline runner: rule ${rule.id} could not be run: ${err?.message ?? err}`);
+      console.error(`Stilltrue runner: rule ${rule.id} could not be run: ${err?.message ?? err}`);
     }
   }
   return summary;

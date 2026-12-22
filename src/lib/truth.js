@@ -43,7 +43,7 @@ const stampLine = ({ state, checkedAt, validUntil, stale, statusSince, lastPasse
 const SENTENCE_PROBLEMS = {
   changed: 'The sentence on the page was edited after it was approved, so the check may test something else.',
   'page-missing': 'The page this rule belongs to was deleted.',
-  unknown: 'Plumbline could not read the page to confirm the sentence is unchanged.',
+  unknown: 'Stilltrue could not read the page to confirm the sentence is unchanged.',
 };
 
 /**
@@ -140,7 +140,7 @@ export const pageTruth = (views, now = Date.now()) => {
 
   const reasons =
     verdict === 'unmonitored'
-      ? ['No active Plumbline rules on this page, so nothing here has been verified.']
+      ? ['No active Stilltrue rules on this page, so nothing here has been verified.']
       : active.filter((rule) => !rule.trusted).map((rule) => `"${rule.sentence}": ${rule.problems.join(' ')}`);
 
   // The page is only as fresh as its oldest active rule. One rule that never ran means no date at all.
@@ -150,7 +150,7 @@ export const pageTruth = (views, now = Date.now()) => {
     : untilValues.reduce((earliest, value) => (value < earliest ? value : earliest));
 
   let stamp;
-  if (verdict === 'unmonitored') stamp = 'No active Plumbline rules on this page. Nothing here has been verified.';
+  if (verdict === 'unmonitored') stamp = 'No active Stilltrue rules on this page. Nothing here has been verified.';
   else if (verdict === 'trusted') stamp = `Trusted: every active rule passes. Valid until ${formatMoment(validUntil, now)}. Re-checked every ${RECHECK_EVERY_MINUTES} minutes.`;
   else {
     const attention = active.filter((rule) => !rule.trusted).length;

@@ -15,8 +15,8 @@ test('the plugin folder has no package.json, so installing it downloads no depen
 
 test('the plugin folder holds the manifest, the connection and the skill', () => {
   assert.equal(json(entry.source, '.claude-plugin', 'plugin.json').name, entry.name);
-  assert.ok(json(entry.source, '.mcp.json').mcpServers.plumbline.url);
-  assert.ok(existsSync(join(dir, 'skills', 'plumbline', 'SKILL.md')));
+  assert.ok(json(entry.source, '.mcp.json').mcpServers.stilltrue.url);
+  assert.ok(existsSync(join(dir, 'skills', 'stilltrue', 'SKILL.md')));
 });
 
 test('install.sh downloads the skill from where it really is', () => {

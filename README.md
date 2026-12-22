@@ -1,8 +1,8 @@
-# Plumbline
+# Stilltrue
 
 Unit tests for your wiki and your AI's brain.
 
-Plumbline is an Atlassian Forge app that answers one question: **can I still trust this Confluence page?**
+Stilltrue is an Atlassian Forge app that answers one question: **can I still trust this Confluence page?**
 You turn a sentence on the page into a test, and Jira keeps running it.
 People see the answer on the page, and Rovo and coding agents such as Claude Code get the same answer when they ask.
 
@@ -19,13 +19,13 @@ A runbook says "ENGS-6 is still open", the ticket was closed last week, and a te
 4. **Everyone gets the same answer.** It shows on the page, in Rovo, and in your coding agent.
 
 A sentence can be a promise that must always hold ("Done issues must have a fix version.") or a fact about the present ("ENGS-6 is still open.").
-Plumbline never rewrites your page.
+Stilltrue never rewrites your page.
 
 ## One page, one answer
 
 Take a Definition of Done page with four sentences:
 
-| The page says | Plumbline answers |
+| The page says | Stilltrue answers |
 |---|---|
 | Done issues in ENGS must have a fix version. | **Failing.** 3 issues break it, and it names them. |
 | No issue is Done with an open pull request. | **Passing.** |
@@ -38,21 +38,21 @@ The pull request rule needs a code host connected to Jira.
 That one answer also tells you how far it can be relied on:
 
 - **It is dated.** It says when the check ran and when it expires, 15 minutes later. An old check is never presented as a current one.
-- **It admits its gaps.** A page with passing tests can still hold promises nobody checks, and Plumbline lists them.
+- **It admits its gaps.** A page with passing tests can still hold promises nobody checks, and Stilltrue lists them.
 - **It respects permissions.** You never see the name of an issue you are not allowed to see. You are told that some are hidden.
 - **It does not guess.** If a check errors, or the sentence was edited after approval, the page is not reported as safe.
 - **Repeating it uses no AI.** A scheduled check costs 0 Rovo credits and 0 Automation steps.
 
 ## Use it with Claude Code
 
-You do not need to clone this repository to use Plumbline.
+You do not need to clone this repository to use Stilltrue.
 The MCP server is hosted by Atlassian, and the plugin below only adds the skill and the connection.
 
 ### What you need first
 
-1. The Plumbline app installed on your Atlassian site, on both Jira and Confluence.
-2. A site admin enabling Plumbline's tools. In admin.atlassian.com open Apps, then Sites, then your site, then Connected apps. Open the Plumbline entry that is connected to Confluence, then Details, then Enable tools. Tools are off by default.
-3. At least one Plumbline rule on a Confluence page you want to check.
+1. The Stilltrue app installed on your Atlassian site, on both Jira and Confluence.
+2. A site admin enabling Stilltrue's tools. In admin.atlassian.com open Apps, then Sites, then your site, then Connected apps. Open the Stilltrue entry that is connected to Confluence, then Details, then Enable tools. Tools are off by default.
+3. At least one Stilltrue rule on a Confluence page you want to check.
 
 ### Install the plugin
 
@@ -60,11 +60,11 @@ Run these inside Claude Code.
 They install the skill and the connection together.
 
 ```
-/plugin marketplace add bytekandy/plumbline
-/plugin install plumbline@plumbline
+/plugin marketplace add bytekandy/stilltrue
+/plugin install stilltrue@stilltrue
 ```
 
-Then run `/mcp`, pick `plumbline`, and sign in to your Atlassian site.
+Then run `/mcp`, pick `stilltrue`, and sign in to your Atlassian site.
 Claude Code downloads everything itself from this public repository.
 
 ### Without the plugin
@@ -72,20 +72,20 @@ Claude Code downloads everything itself from this public repository.
 One command installs the skill and one connects the tools.
 
 ```
-curl -fsSL https://raw.githubusercontent.com/bytekandy/plumbline/main/install.sh | sh
-claude mcp add --transport http plumbline https://mcp.atlassian.com/forge/3cb9ec4c-a76d-4ef9-a115-44721d251471
+curl -fsSL https://raw.githubusercontent.com/bytekandy/stilltrue/main/install.sh | sh
+claude mcp add --transport http stilltrue https://mcp.atlassian.com/forge/3cb9ec4c-a76d-4ef9-a115-44721d251471
 ```
 
 Use `sh -s -- --global` after the pipe to install the skill for every project instead of the current folder.
 Prefer to do it by hand?
-Save [plugin/skills/plumbline/SKILL.md](plugin/skills/plumbline/SKILL.md) as `.claude/skills/plumbline/SKILL.md`.
-The file must be named `SKILL.md`, in a folder named `plumbline`.
+Save [plugin/skills/stilltrue/SKILL.md](plugin/skills/stilltrue/SKILL.md) as `.claude/skills/stilltrue/SKILL.md`.
+The file must be named `SKILL.md`, in a folder named `stilltrue`.
 
 ### Try it
 
 Ask Claude: "Before I follow the Confluence page 12345, is it still accurate?"
 Claude should call `get-page-truth`, then tell you whether the page is safe to trust, when that was checked, which rules fail, and which promises on the page nobody tests.
-Ask it to write a Python function instead, and Plumbline should stay out of the way.
+Ask it to write a Python function instead, and Stilltrue should stay out of the way.
 
 The skill is what makes Claude reach for the tools at the right moment.
 The MCP connection is what gives it the tools.
@@ -101,12 +101,12 @@ All three only read.
 
 ## Use it with Rovo
 
-On a site where Rovo is available, the Plumbline agent answers the same questions in Rovo Chat, for example "Can I trust this page?"
+On a site where Rovo is available, the Stilltrue agent answers the same questions in Rovo Chat, for example "Can I trust this page?"
 It uses the same three actions as the MCP server.
 
 ## Privacy and permissions
 
-Plumbline asks for four scopes:
+Stilltrue asks for four scopes:
 
 - `read:jira-work` to run the approved queries.
 - `read:page:confluence` and `read:content-details:confluence` to read the page the rule belongs to.
@@ -118,11 +118,11 @@ See [PRIVACY.md](PRIVACY.md) for details.
 
 ## For developers
 
-You only need this section to change Plumbline or run your own copy.
+You only need this section to change Stilltrue or run your own copy.
 
 ```
-git clone https://github.com/bytekandy/plumbline.git
-cd plumbline
+git clone https://github.com/bytekandy/stilltrue.git
+cd stilltrue
 npm install
 npm test
 ```
@@ -143,5 +143,5 @@ How the code is organised:
 
 ## License
 
-Plumbline is released under the [MIT License](LICENSE).
+Stilltrue is released under the [MIT License](LICENSE).
 The skill file is covered by the same license, so you can copy it into your own agent setup.

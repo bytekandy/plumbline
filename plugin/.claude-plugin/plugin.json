@@ -1,8 +1,8 @@
 {
-  "name": "plumbline",
-  "description": "Check whether a Confluence page is still true against live Jira before you trust it. Installs the Plumbline skill and its MCP connection.",
+  "name": "stilltrue",
+  "description": "Check whether a Confluence page is still true against live Jira before you trust it. Installs the Stilltrue skill and its MCP connection.",
   "version": "1.0.0",
-  "homepage": "https://github.com/bytekandy/plumbline",
-  "privacyPolicyUrl": "https://github.com/bytekandy/plumbline/blob/main/PRIVACY.md",
+  "homepage": "https://github.com/bytekandy/stilltrue",
+  "privacyPolicyUrl": "https://github.com/bytekandy/stilltrue/blob/main/PRIVACY.md",
   "license": "MIT"
 }
