@@ -78,7 +78,7 @@ claude mcp add --transport http plumbline https://mcp.atlassian.com/forge/3cb9ec
 
 Use `sh -s -- --global` after the pipe to install the skill for every project instead of the current folder.
 Prefer to do it by hand?
-Save [skills/plumbline/SKILL.md](skills/plumbline/SKILL.md) as `.claude/skills/plumbline/SKILL.md`.
+Save [plugin/skills/plumbline/SKILL.md](plugin/skills/plumbline/SKILL.md) as `.claude/skills/plumbline/SKILL.md`.
 The file must be named `SKILL.md`, in a folder named `plumbline`.
 
 ### Try it
@@ -139,7 +139,7 @@ How the code is organised:
 - `src/lib/truth.js` builds the answers, `coverage.js` finds untested sentences, and `shield.js` checks what the viewer may see.
 - `src/lib/actions.js` holds the three read-only tools, and `src/truth.js` wires them to Forge.
 - `src/frontend/main-ui-kit/` is the macro, written with Forge UI Kit.
-- `skills/plumbline/SKILL.md` and `.claude-plugin/` are what Claude Code installs.
+- `plugin/` is what Claude Code installs, and `.claude-plugin/marketplace.json` tells it where to find it.
 
 ## License
 
