@@ -23,13 +23,13 @@ const issueBody = (key, overrides = {}) => ({
 });
 
 test('maps the fields the macro shows', async () => {
-  const { found, missing } = await fetchIssueStates(['ENGS-6'], async (key) => reply(200, issueBody(key)));
+  const { found, missing } = await fetchIssueStates(['TEST-6'], async (key) => reply(200, issueBody(key)));
   assert.deepEqual(missing, []);
   assert.deepEqual(found, [
     {
-      requestedKey: 'ENGS-6',
-      key: 'ENGS-6',
-      summary: 'Summary of ENGS-6',
+      requestedKey: 'TEST-6',
+      key: 'TEST-6',
+      summary: 'Summary of TEST-6',
       status: 'Done',
       statusCategory: 'Done',
       resolution: 'Fixed',

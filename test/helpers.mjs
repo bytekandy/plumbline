@@ -80,14 +80,14 @@ export const makeDeps = ({ store, enumerate, fetchPage, fetchIssueStates }) => (
   fetchIssueStates: fetchIssueStates ?? (async () => ({ found: [], missing: [] })),
 });
 
-/** A claim rule: "ENGS-6 is still open", failing when ENGS-6 is Done. */
+/** A claim rule: "TEST-6 is still open", failing when TEST-6 is Done. */
 export const makeClaimRule = (overrides = {}) =>
   makeRule({
     id: 'claim-1',
-    sentence: 'ENGS-6 is still open.',
+    sentence: 'TEST-6 is still open.',
     kind: 'claim',
-    claimKeys: ['ENGS-6'],
-    jql: 'key = ENGS-6 AND statusCategory = Done',
+    claimKeys: ['TEST-6'],
+    jql: 'key = TEST-6 AND statusCategory = Done',
     ...overrides,
   });
 

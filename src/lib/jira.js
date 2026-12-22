@@ -123,7 +123,7 @@ const requestIssue = issueRequester(asApp);
 const requestIssueAsViewer = issueRequester(asViewer);
 
 /**
- * Current state of specific issues, for claim rules ("ENGS-6 is still open").
+ * Current state of specific issues, for claim rules ("TEST-6 is still open").
  * One request per key, because a search that names a missing issue is rejected as a whole.
  * Returns { found, missing }. A 404 or 403 means Jira cannot show the issue to the app.
  * Any other failure throws: we must not mistake "Jira is down" for "the issue is gone".

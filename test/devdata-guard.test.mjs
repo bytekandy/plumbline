@@ -59,7 +59,7 @@ test('if the probe itself cannot run, the result is an error, never a pass', asy
 });
 
 test('ordinary rules never run a probe', async () => {
-  const { made, deps, asked } = await setup({ jql: 'project = ENGS AND status = Done AND fixVersion is EMPTY', answers: () => none });
+  const { made, deps, asked } = await setup({ jql: 'project = TEST AND status = Done AND fixVersion is EMPTY', answers: () => none });
   const { run } = await runRule(made, deps, { now: 1000 });
   assert.equal(run.result, 'pass');
   assert.equal(asked.length, 1);

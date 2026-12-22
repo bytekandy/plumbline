@@ -89,8 +89,8 @@ test('truncated results report "at least"', () => {
 const same = (count, keys) => async () => ({ count, truncated: false, issues: keys.map((key) => ({ key })) });
 
 test('policy: the viewer sees fewer only because Jira changed since the last run, so nothing is called hidden', async () => {
-  // Last run counted 1 (ENGS-8). Now neither the viewer nor the app finds anything.
-  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'ENGS-8', summary: 'x' }] })], {
+  // Last run counted 1 (TEST-8). Now neither the viewer nor the app finds anything.
+  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'TEST-8', summary: 'x' }] })], {
     searchAsViewer: same(0, []),
     searchAsApp: same(0, []),
   });
@@ -118,7 +118,7 @@ test('policy: new violators since the last run count against what the viewer can
 });
 
 test('policy: if the live app search fails, fall back to the stored count and hide (fail closed)', async () => {
-  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'ENGS-8', summary: 'x' }] })], {
+  const [v] = await shieldViews([failingPolicy({ count: 1, sample: [{ key: 'TEST-8', summary: 'x' }] })], {
     searchAsViewer: same(0, []),
     searchAsApp: async () => { throw new Error('503'); },
   });

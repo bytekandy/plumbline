@@ -9,14 +9,14 @@ const MACRO = `<ac:adf-extension><ac:adf-node type="extension"><ac:adf-attribute
 
 const rule = (over = {}) => ({
   id: 'r1', status: 'active', kind: 'policy', textState: 'ok',
-  sentence: 'Done issues in ENGS must have a fix version.',
+  sentence: 'Done issues in TEST must have a fix version.',
   lastRun: { result: 'fail', count: 3 },
   ...over,
 });
 
 test('the macro XML never leaks into the sentences', () => {
-  const out = splitSentences(`${MACRO}<p local-id="x">Done issues in ENGS must have a fix version.</p><p>ENGS-6 is still open.</p>`);
-  assert.deepEqual(out, ['Done issues in ENGS must have a fix version.', 'ENGS-6 is still open.']);
+  const out = splitSentences(`${MACRO}<p local-id="x">Done issues in TEST must have a fix version.</p><p>TEST-6 is still open.</p>`);
+  assert.deepEqual(out, ['Done issues in TEST must have a fix version.', 'TEST-6 is still open.']);
 });
 
 test('list items, table cells and headings are separate sentences', () => {
@@ -53,7 +53,7 @@ test('task lists are read', () => {
 // ---- the word rules ----
 
 test('hard words make a promise', () => {
-  for (const s of ['Done issues in ENGS must have a fix version.', 'Every release has a rollback plan.', 'No issue is Done with an open pull request.',
+  for (const s of ['Done issues in TEST must have a fix version.', 'Every release has a rollback plan.', 'No issue is Done with an open pull request.',
     'Reviews are required for hotfixes.', 'Never deploy on Friday.', 'All bugs shall be triaged.', 'Always add a changelog entry.']) {
     assert.equal(classifySentence(s), 'hard', s);
   }
@@ -76,19 +76,19 @@ test('opinion-shaped sentences are judgment', () => {
 });
 
 test('plain statements, headings and questions are not promises', () => {
-  for (const s of ['ENGS-28 is in progress.', 'Definition of Done', 'Who owns the release?', 'Must every release have a rollback plan?', 'Last reviewed in March.']) {
+  for (const s of ['TEST-28 is in progress.', 'Definition of Done', 'Who owns the release?', 'Must every release have a rollback plan?', 'Last reviewed in March.']) {
     assert.equal(classifySentence(s), 'none', s);
   }
 });
 
 // ---- coverage ----
 
-const PAGE = `<p>Done issues in ENGS must have a fix version.</p><p>The design is clear to the team.</p><p>Every release has a rollback plan.</p><p>ENGS-28 is in progress.</p>`;
+const PAGE = `<p>Done issues in TEST must have a fix version.</p><p>The design is clear to the team.</p><p>Every release has a rollback plan.</p><p>TEST-28 is in progress.</p>`;
 
 test('tested, judgment and untested are counted, and coverage is not complete', () => {
   const cov = computeCoverage({
     html: PAGE,
-    views: [rule(), rule({ id: 'c', kind: 'claim', sentence: 'ENGS-28 is in progress.', lastRun: { result: 'pass' } })],
+    views: [rule(), rule({ id: 'c', kind: 'claim', sentence: 'TEST-28 is in progress.', lastRun: { result: 'pass' } })],
   });
   assert.equal(cov.state, 'ok');
   assert.equal(cov.tested, 2);
@@ -103,13 +103,13 @@ test('tested, judgment and untested are counted, and coverage is not complete', 
 test('a tested sentence reports its rule and its pass or fail, because tested is not verified', () => {
   const cov = computeCoverage({ html: PAGE, views: [rule()] });
   assert.deepEqual(cov.tested_sentences, [
-    { sentence: 'Done issues in ENGS must have a fix version.', rule_id: 'r1', rule_state: 'fail' },
+    { sentence: 'Done issues in TEST must have a fix version.', rule_id: 'r1', rule_state: 'fail' },
   ]);
 });
 
 test('every hard promise covered: coverage is complete (judgment lines do not block it)', () => {
   const cov = computeCoverage({
-    html: '<p>Done issues in ENGS must have a fix version.</p><p>The design is clear to the team.</p>',
+    html: '<p>Done issues in TEST must have a fix version.</p><p>The design is clear to the team.</p>',
     views: [rule()],
   });
   assert.equal(cov.untested, 0);
@@ -117,8 +117,8 @@ test('every hard promise covered: coverage is complete (judgment lines do not bl
 });
 
 test('a rule built from part of a sentence still covers it; at least 80 percent is tested', () => {
-  const html = '<p>Done issues in ENGS must have a fix version, always.</p>';
-  const cov = computeCoverage({ html, views: [rule({ sentence: 'Done issues in ENGS must have a fix version' })] });
+  const html = '<p>Done issues in TEST must have a fix version, always.</p>';
+  const cov = computeCoverage({ html, views: [rule({ sentence: 'Done issues in TEST must have a fix version' })] });
   assert.equal(cov.tested, 1);
   assert.equal(cov.partly_tested, 0);
 });
@@ -136,19 +136,19 @@ test('under 80 percent is partly tested, with the share, and it is incomplete co
 
 test('a drifted rule sentence never counts as tested', () => {
   // The page was edited after approval: the sentence now says more, so the rule's text is no longer inside it.
-  const cov = computeCoverage({ html: '<p>Done issues in ENGS must have a fix version and a release note.</p>', views: [rule()] });
+  const cov = computeCoverage({ html: '<p>Done issues in TEST must have a fix version and a release note.</p>', views: [rule()] });
   assert.equal(cov.tested, 0);
   assert.equal(cov.untested, 1);
 });
 
 test('a rule flagged changed does not count even if its text is still found', () => {
-  const cov = computeCoverage({ html: '<p>Done issues in ENGS must have a fix version.</p>', views: [rule({ textState: 'changed' })] });
+  const cov = computeCoverage({ html: '<p>Done issues in TEST must have a fix version.</p>', views: [rule({ textState: 'changed' })] });
   assert.equal(cov.tested, 0);
   assert.equal(cov.untested, 1);
 });
 
 test('paused rules do not cover anything', () => {
-  const cov = computeCoverage({ html: '<p>Done issues in ENGS must have a fix version.</p>', views: [rule({ status: 'paused' })] });
+  const cov = computeCoverage({ html: '<p>Done issues in TEST must have a fix version.</p>', views: [rule({ status: 'paused' })] });
   assert.equal(cov.tested, 0);
   assert.equal(cov.untested, 1);
 });

@@ -4,7 +4,7 @@ import { createTruthActions } from '../src/lib/actions.js';
 import { toView } from '../src/lib/views.js';
 
 const rule = {
-  id: 'r1', pageId: '1', sentence: 'Done issues in ENGS must have a fix version.', textHash: 'a'.repeat(64), jql: 'x', status: 'active',
+  id: 'r1', pageId: '1', sentence: 'Done issues in TEST must have a fix version.', textHash: 'a'.repeat(64), jql: 'x', status: 'active',
   approvedAt: '2026-12-21T00:00:00Z', kind: 'policy', textState: 'ok',
   lastRun: { at: new Date().toISOString(), result: 'fail', count: 3, sample: [], claimStates: [], missingKeys: [], textState: 'ok' },
 };
@@ -17,7 +17,7 @@ const make = (loadPage) =>
     loadPage,
   });
 
-const PAGE = '<p>Done issues in ENGS must have a fix version.</p><p>Every release has a rollback plan.</p>';
+const PAGE = '<p>Done issues in TEST must have a fix version.</p><p>Every release has a rollback plan.</p>';
 
 test('get-page-truth carries coverage next to the verdict, and coverage does not change safe_to_trust', async () => {
   const actions = make(async () => ({ status: 'ok', html: PAGE }));

@@ -11,7 +11,7 @@ People see the answer on the page, and Rovo and coding agents such as Claude Cod
 ## The problem
 
 Pages go stale, and nobody notices.
-A runbook says "ENGS-6 is still open", the ticket was closed last week, and a teammate or an AI agent acts on the old sentence.
+A runbook says "TEST-6 is still open", the ticket was closed last week, and a teammate or an AI agent acts on the old sentence.
 
 ## How it works
 
@@ -20,7 +20,7 @@ A runbook says "ENGS-6 is still open", the ticket was closed last week, and a te
 3. **Jira keeps checking.** The query runs every 5 minutes. No AI takes part in any check, so the AI never decides what is true.
 4. **Everyone gets the same answer.** It shows on the page, in Rovo, and in your coding agent.
 
-A sentence can be a promise that must always hold ("Done issues must have a fix version.") or a fact about the present ("ENGS-6 is still open.").
+A sentence can be a promise that must always hold ("Done issues must have a fix version.") or a fact about the present ("TEST-6 is still open.").
 Stilltrue never rewrites your page.
 
 ## One page, one answer
@@ -29,7 +29,7 @@ Take a Definition of Done page with four sentences:
 
 | The page says | Stilltrue answers |
 |---|---|
-| Done issues in ENGS must have a fix version. | **Failing.** 3 issues break it, and it names them. |
+| Done issues in TEST must have a fix version. | **Failing.** 3 issues break it, and it names them. |
 | No issue is Done with an open pull request. | **Passing.** |
 | The design is clear to the team. | **A judgment call.** No query can settle it. |
 | Every release has a rollback plan. | **Untested.** A firm promise that nothing checks. |

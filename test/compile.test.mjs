@@ -164,11 +164,11 @@ test('readText and parseModelJson handle the shapes models return', () => {
 
 test('claim mode: the model is told about the issues and the claim-is-false rule', async () => {
   const { deps, calls } = makeDeps({
-    replies: [reply({ jql: 'key = ENGS-6 AND statusCategory = Done', explanation: 'x', expressible: true, assumptions: [] })],
+    replies: [reply({ jql: 'key = TEST-6 AND statusCategory = Done', explanation: 'x', expressible: true, assumptions: [] })],
   });
-  await compileSentence('ENGS-6 is still open.', deps, { claimKeys: ['ENGS-6'] });
+  await compileSentence('TEST-6 is still open.', deps, { claimKeys: ['TEST-6'] });
   const system = calls.chat[0].messages[0].content;
-  assert.match(system, /ENGS-6/);
+  assert.match(system, /TEST-6/);
   assert.match(system, /claim is FALSE/);
 });
 
@@ -176,28 +176,28 @@ test('claim mode: a query that ignores the issue is rejected by OUR guard, even 
   const { deps, calls } = makeDeps({
     replies: [
       reply({ jql: 'statusCategory = Done', explanation: 'too broad', expressible: true, assumptions: [] }),
-      reply({ jql: 'key = ENGS-6 AND statusCategory = Done', explanation: 'fixed', expressible: true, assumptions: [] }),
+      reply({ jql: 'key = TEST-6 AND statusCategory = Done', explanation: 'fixed', expressible: true, assumptions: [] }),
     ],
   });
-  const out = await compileSentence('ENGS-6 is still open.', deps, { claimKeys: ['ENGS-6'] });
+  const out = await compileSentence('TEST-6 is still open.', deps, { claimKeys: ['TEST-6'] });
   assert.equal(out.valid, true);
-  assert.equal(out.jql, 'key = ENGS-6 AND statusCategory = Done');
+  assert.equal(out.jql, 'key = TEST-6 AND statusCategory = Done');
   assert.equal(out.attempts, 2);
-  assert.match(calls.chat[1].messages.at(-1).content, /does not mention ENGS-6/);
+  assert.match(calls.chat[1].messages.at(-1).content, /does not mention TEST-6/);
 });
 
 test('claim mode: a model that never names the issue ends up NOT valid', async () => {
   const { deps } = makeDeps({ replies: [reply({ jql: 'statusCategory = Done', explanation: 'x', expressible: true, assumptions: [] })] });
-  const out = await compileSentence('ENGS-6 is still open.', deps, { claimKeys: ['ENGS-6'] });
+  const out = await compileSentence('TEST-6 is still open.', deps, { claimKeys: ['TEST-6'] });
   assert.equal(out.valid, false);
-  assert.match(out.errors[0], /ENGS-6/);
+  assert.match(out.errors[0], /TEST-6/);
 });
 
 test('claim mode: with several issues, naming only some of them is rejected', async () => {
-  const { deps } = makeDeps({ replies: [reply({ jql: 'key = ENGS-6', explanation: 'x', expressible: true, assumptions: [] })] });
-  const out = await compileSentence('ENGS-6 and ENGS-8 are open.', deps, { claimKeys: ['ENGS-6', 'ENGS-8'] });
+  const { deps } = makeDeps({ replies: [reply({ jql: 'key = TEST-6', explanation: 'x', expressible: true, assumptions: [] })] });
+  const out = await compileSentence('TEST-6 and TEST-8 are open.', deps, { claimKeys: ['TEST-6', 'TEST-8'] });
   assert.equal(out.valid, false);
-  assert.match(out.errors[0], /ENGS-8/);
+  assert.match(out.errors[0], /TEST-8/);
 });
 
 test('policy mode is unchanged: no key guard and no claim text in the prompt', async () => {
