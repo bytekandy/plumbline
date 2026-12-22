@@ -34,6 +34,20 @@ const names = (body, pick = (item) => item.name) => {
   return items.map(pick).filter(Boolean);
 };
 
+// Only a guard on prompt size. Built-in fields are never cut.
+const MAX_CUSTOM_FIELDS = 1000;
+
+/**
+ * Field names for the model: every built-in field first, then custom ones, each name once.
+ * A cut list made the model refuse rules about "Fix versions" on a site with many fields.
+ */
+export const fieldNames = (body) => {
+  const items = Array.isArray(body) ? body : body.values ?? [];
+  const system = names(items.filter((field) => !field.custom));
+  const custom = names(items.filter((field) => field.custom)).slice(0, MAX_CUSTOM_FIELDS);
+  return [...new Set([...system, ...custom])];
+};
+
 /** Real names from this Jira site. The model may only use these values. */
 export const loadSite = async () => {
   const [priorities, issueTypes, statuses, fields, projects] = await Promise.all([
@@ -47,7 +61,7 @@ export const loadSite = async () => {
     priorities: names(priorities),
     issueTypes: [...new Set(names(issueTypes))],
     statuses: [...new Set(names(statuses))],
-    fields: names(fields).slice(0, 120),
+    fields: fieldNames(fields),
     projects: names(projects, (project) => project.key),
   };
 };

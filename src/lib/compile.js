@@ -42,6 +42,11 @@ export const buildSystemPrompt = (site, claimKeys = []) =>
   `Statuses: ${site.statuses.join(', ')}. ` +
   `Projects: ${site.projects.join(', ')}. ` +
   `Field names: ${site.fields.join(', ')}. ` +
+  // "Done" is also a status name. status = Done silently misses other finished statuses, which reads as a pass.
+  'When a policy speaks of done, completed or finished work, use statusCategory = Done, which includes statuses such as Resolved and Closed. ' +
+  'For open or unfinished work use statusCategory != Done. ' +
+  'Unresolved means resolution is EMPTY, which is about the resolution field and not the status. ' +
+  'Use status = "<name>" only when the sentence names a status, for example "in the status Done" or "waiting in To Do". ' +
   // Pull request counts come from Jira's development panel, not from a field. Only the form below was
   // checked against a live site. Anything else about builds, deployments or reviews stays inexpressible.
   'One exception to the site-values rule: Jira can count open pull requests through the development panel. ' +
